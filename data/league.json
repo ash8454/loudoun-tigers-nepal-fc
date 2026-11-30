@@ -50,10 +50,10 @@
       "href": "schedule.html"
     },
     {
-      "icon": "👥",
-      "label": "Our Team",
-      "text": "Photos, titles and club moments.",
-      "href": "team.html"
+      "icon": "📊",
+      "label": "Statistics",
+      "text": "Top scorers and cards.",
+      "href": "statistics.html"
     }
   ],
   "titleLines": [
