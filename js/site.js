@@ -63,6 +63,22 @@ function gallery(items) {
   return `<div class="gallery">${items.map(i => `<figure><img loading="lazy" src="${esc(i.src)}" alt="${esc(i.caption || "")}">${i.caption ? `<figcaption>${esc(i.caption)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 
+// Sponsor ad (data/sponsor.json). "placements" maps a page to "top" (banner under the header) or "side" (sidebar next
+// to the content; stacks below it on narrow screens). To remove it from a page, delete that page from "placements". The phone link is built from the digits only.
+async function sponsorAd(page) {
+  const s = await getJSON("data/sponsor.json").catch(() => null);
+  const place = s && (s.placements || {})[page];
+  if (!place) return "";
+  const tel = (s.phone || "").replace(/[^\d+]/g, "");
+  const web = /^https?:\/\//.test(s.website || "") ? s.website : "";
+  return `<aside class="sponsor ${place === "side" ? "side" : "top"}" aria-label="Sponsor"><div class="sp-brand"><span class="sp-eyebrow">${esc(s.eyebrow)}</span>
+      ${s.logo ? `<a href="${esc(web || "#")}" ${web ? 'target="_blank" rel="noopener"' : ""}><img src="${esc(s.logo)}" alt="${esc(s.name)}"></a>` : ""}</div>
+    <div class="sp-body"><h3>${esc(s.headline)}</h3><p>${esc(s.text)}</p>
+      <ul>${(s.services || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="sp-offer">${esc(s.offer)}</p>
+      <p class="sp-contact">${tel ? `📞 <a href="tel:${esc(tel)}">${esc(s.phone)}</a>` : ""}${s.address ? ` <span>📍 ${esc(s.address)}</span>` : ""}${web ? ` <a href="${esc(web)}" target="_blank" rel="noopener">🌐 ${esc(web.replace(/^https?:\/\//, ""))}</a>` : ""}</p></div></aside>`;
+}
+
 const pages = {
   async home(m) {
     const d = await getJSON("data/league.json");
@@ -136,6 +152,18 @@ const pages = {
     const soc = site.social.filter(s => s.url).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(" · ");
     $("#ftr").innerHTML = `${soc ? soc + "<br>" : ""}© ${new Date().getFullYear()} ${esc(site.name)}`;
     await pages[page]($("#main"), site);
+    const ad = await sponsorAd(page);
+    if (ad) {
+      const main = $("#main"), tmp = document.createElement("div"); tmp.innerHTML = ad;
+      const el = tmp.firstElementChild;
+      if (el.classList.contains("side")) {
+        // Move (not re-serialize) the page content into a column so any event listeners it set up keep working.
+        const grid = document.createElement("div"), col = document.createElement("div");
+        grid.className = "with-side"; col.className = "side-main";
+        while (main.firstChild) col.append(main.firstChild);
+        grid.append(col, el); main.append(grid);
+      } else { main.classList.add("has-top-ad"); main.prepend(el); }
+    }
   } catch (e) {
     $("#main").innerHTML = `<p class="empty">Could not load page content (${esc(e.message)}). If you opened this file directly, run a local server instead: <code>python3 -m http.server</code>.</p>`;
   }

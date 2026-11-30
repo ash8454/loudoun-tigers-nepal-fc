@@ -96,3 +96,48 @@ tr.today td { background: #fff1e8 !important; font-weight: 700; }
 a.watch { display: inline-block; background: var(--orange); color: #fff; text-decoration: none; font-weight: 800; padding: .3rem .9rem; border-radius: 999px; font-size: .85rem; }
 a.watch:hover { background: var(--dark); }
 .soon { color: var(--muted); font-style: italic; font-size: .85rem; }
+
+/* ---- Sponsor ad ---- */
+.sponsor { display: grid; gap: 1.5rem; margin-top: 2.5rem; padding: 1.6rem; background: #fff; border-radius: 16px; border: 2px solid #f3d36a; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+@media (min-width: 800px) { .sponsor { grid-template-columns: 260px 1fr; align-items: center; } }
+.sp-brand { text-align: center; }
+.sp-brand img { max-width: 240px; width: 100%; height: auto; margin-top: .6rem; }
+.sp-eyebrow { display: inline-block; background: var(--dark); color: #fff; font-family: var(--display); font-size: .75rem; letter-spacing: 1.5px; text-transform: uppercase; padding: .35rem .8rem; border-radius: 999px; }
+.sp-body h3 { margin: 0 0 .4rem; font-family: var(--display); font-size: 1.5rem; letter-spacing: .5px; color: var(--dark); }
+.sp-body p { margin: .4rem 0; }
+.sp-body ul { margin: .6rem 0; padding-left: 1.2rem; columns: 2 220px; }
+.sp-offer { background: #fff8dc; border-left: 4px solid #f3b61f; padding: .6rem .9rem; border-radius: 8px; font-weight: 600; }
+.sp-contact { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-weight: 600; }
+.sp-contact a { color: var(--dark); }
+
+/* Sponsor placement: top banner vs. sidebar */
+.sponsor.top { margin: 0 0 1.5rem; }
+.with-side { display: grid; gap: 1.5rem; align-items: start; }
+.with-side > .side-main { min-width: 0; }
+@media (min-width: 1000px) { .with-side { grid-template-columns: minmax(0, 1fr) 300px; } }
+.sponsor.side { grid-template-columns: 1fr; margin: 0; padding: 1.2rem; gap: 1rem; }
+@media (min-width: 1000px) { .sponsor.side { position: sticky; top: 1rem; } }
+.sponsor.side .sp-body h3 { font-size: 1.25rem; }
+.sponsor.side .sp-body ul { columns: 1; }
+.sponsor.side .sp-contact { flex-direction: column; gap: .4rem; }
+
+/* ---- Sponsor ad: compact sizing (overrides the earlier sponsor rules) ---- */
+.sponsor { font-size: .82rem; line-height: 1.4; padding: .8rem 1rem; gap: .8rem; border-width: 1px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-top: 1.5rem; }
+@media (min-width: 800px) { .sponsor.top { grid-template-columns: 150px 1fr; gap: 1.2rem; } }
+.sp-eyebrow { font-size: .6rem; letter-spacing: 1px; padding: .2rem .6rem; }
+.sp-brand img { max-width: 140px; margin-top: .4rem; }
+.sp-body h3 { font-size: 1.05rem; margin: 0 0 .2rem; }
+.sp-body p { margin: .2rem 0; }
+.sp-body ul { margin: .3rem 0; padding: 0; list-style: none; columns: auto; display: flex; flex-wrap: wrap; gap: .3rem; }
+.sp-body li { background: #f4f1ea; border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; }
+.sp-offer { padding: .3rem .6rem; border-left-width: 3px; font-size: .78rem; }
+.sp-contact { gap: .2rem 1rem; font-size: .78rem; }
+.sponsor.top { margin: 0 0 1rem; }
+@media (min-width: 1000px) { .with-side { grid-template-columns: minmax(0, 1fr) 240px; } }
+.sponsor.side { padding: .8rem; gap: .6rem; }
+.sponsor.side .sp-body h3 { font-size: .95rem; }
+.sponsor.side .sp-body li { font-size: .7rem; }
+.sponsor.side .sp-brand img { max-width: 120px; }
+
+/* Top banner ad: pull it up close to the header (main normally has 2rem of top padding). */
+main.has-top-ad { padding-top: .6rem; }

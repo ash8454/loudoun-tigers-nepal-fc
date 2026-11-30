@@ -1,0 +1,22 @@
+{
+  "placements": {
+    "home": "top",
+    "standings": "top",
+    "schedule": "top"
+  },
+  "logo": "images/sponsors/simply-smiles.png",
+  "name": "Simply Smiles",
+  "eyebrow": "Proud supporters of the Loudoun Tigers",
+  "headline": "Simply Smiles: Score a healthier smile!",
+  "text": "Great games start with great smiles! At Simply Smiles, we provide gentle, friendly dental care for Loudoun Tigers players, parents, and fans of all ages. Go Tigers!",
+  "services": [
+    "Check-ups and cleanings",
+    "Custom sports mouthguards",
+    "Invisalign, teeth whitening and cosmetic dentistry",
+    "Dental implants"
+  ],
+  "offer": "Now welcoming new patients! Mention this website for a special offer for Loudoun Tigers families and fans.",
+  "phone": "(703) 858-3456",
+  "address": "44031 Ashburn Shopping Plaza Suite 131",
+  "website": "https://www.simplysmilesdds.com"
+}
