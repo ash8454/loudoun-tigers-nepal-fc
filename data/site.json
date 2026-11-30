@@ -49,8 +49,8 @@
   ],
   "sheets": {
     "schedule": "https://docs.google.com/spreadsheets/d/e/2PACX-1vR7GQK7-x_jHRlNqLrMM9fGpqK9wkkyVvp_3rVVjL2_B1x7yEgPQCxFSE5ZYFHvaEOqkhTSsiFwiqzj/pub?gid=0&single=true&output=csv",
-    "standings": "",
-    "goals": "",
+    "standings": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTPmA7f0B_z8txdaKaM2cQXHA7eGBjWP4y8lN4f6d-WEU63PCrf-A6EE3DX6oclriwMGNYIESsUEpCR/pub?gid=0&single=true&output=csv",
+    "goals": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSVTUHeKwCyjETHS-oGjJngknintMWLb4IAJdFdCFpbFeUHc3fbEjEXPzcixSdwS9MhEjuDTly28oFt/pub?gid=0&single=true&output=csv",
     "cards": ""
   }
 }
