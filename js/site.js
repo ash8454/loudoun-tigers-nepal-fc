@@ -31,7 +31,7 @@ async function loadTable(name) {
 
 // Every game row in the schedule sheet (section rows like "SEMI FINALS" and blank rows have no date, so they drop out).
 // "url" is the BallerCam link from the "Game Link" column, kept only if it is a real http(s) link so nothing else
-// can reach an href or iframe. Shared by the Live and Past Games pages.
+// can reach an href or iframe. Used by the Live page.
 async function scheduleGames() {
   const rows = await loadTable("schedule");
   const head = (rows[0] || []).map(h => h.toLowerCase());
@@ -44,8 +44,6 @@ async function scheduleGames() {
     return { date: parse(r[0]), rawDate: r[0], day: val(r, iDay), time: val(r, iTime), field: val(r, iField), match: val(r, iMatch), url: /^https?:\/\//.test(url) ? url : "" };
   }).filter(g => g.date);
 }
-const linkedGames = async () => (await scheduleGames()).filter(g => g.url);
-const fmtDate = d => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
 function table(rows, emptyMsg) {
   rows = rows.filter(r => r.some(c => c));
@@ -119,24 +117,7 @@ const pages = {
       g.url ? `<a class="watch" href="${esc(g.url)}" target="_blank" rel="noopener">Watch ▶</a>` : `<span class="soon">Link coming soon</span>`}</td></tr>`).join("");
     m.innerHTML = `<h1>${esc(d.title)}</h1><p>${esc(d.caption)}</p>${
       games.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Field</th><th>Match</th><th>Live Stream</th></tr></thead><tbody>${body}</tbody></table></div>`
-      : `<p class="empty">${esc(d.emptyMessage)}</p>`}<p style="margin-top:1.5rem"><a href="past.html">Watch past games →</a></p>`;
-  },
-  async past(m) {
-    // Every game with a Game Link whose date is before today, newest first, grouped by day.
-    const d = await getJSON("data/live.json");
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const games = (await linkedGames()).filter(g => g.date < today).sort((a, b) => b.date - a.date || String(a.field).localeCompare(String(b.field)));
-    if (!games.length) { m.innerHTML = `<h1>${esc(d.pastTitle || "Past Games")}</h1><div class="card"><p class="empty">${esc(d.pastEmptyMessage || "No past games yet.")}</p><a class="btn primary" href="live.html">Go to live games</a></div>`; return; }
-    const days = [...new Set(games.map(g => +g.date))];
-    m.innerHTML = `<h1>${esc(d.pastTitle || "Past Games")}</h1><p>${esc(d.pastCaption || "")}</p>` + days.map(day => `<h2 class="sec">${esc(fmtDate(new Date(day)))}</h2><div class="replays">${
-      games.filter(g => +g.date === day).map(g => `<div class="replay"><div class="rinfo"><b>Field ${esc(g.field)}</b>${g.time ? ` · ${esc(g.time)}` : ""}${g.match ? `<br><span>${esc(g.match)}</span>` : ""}</div>
-        <div class="btns"><button class="btn primary" data-play="${esc(g.url)}">▶ Play here</button><a class="btn" href="${esc(g.url)}" target="_blank" rel="noopener">Open on BallerCam</a></div></div>`).join("")}</div>`).join("");
-    m.addEventListener("click", e => {
-      const b = e.target.closest("[data-play]"); if (!b) return;
-      const box = b.closest(".replay");
-      box.insertAdjacentHTML("beforeend", `<div class="video"><iframe src="${esc(b.dataset.play)}" title="Replay" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>`);
-      b.remove();
-    });
+      : `<p class="empty">${esc(d.emptyMessage)}</p>`}`;
   },
   async contact(m, site) {
     const subject = encodeURIComponent("Loudoun Tigers inquiry");

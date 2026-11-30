@@ -1,8 +1,5 @@
 {
   "title": "Live Games",
   "caption": "Tap Watch to open each game's live stream on BallerCam. Links are added on game day.",
-  "emptyMessage": "No games scheduled yet. Check the Schedule page.",
-  "pastTitle": "Past Games",
-  "pastCaption": "Replays of earlier games. Powered by BallerCam.",
-  "pastEmptyMessage": "No past games yet. Replays appear here the day after a game, once it has a Game Link in the schedule."
+  "emptyMessage": "No games scheduled yet. Check the Schedule page."
 }
