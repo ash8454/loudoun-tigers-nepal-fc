@@ -29,18 +29,22 @@ async function loadTable(name) {
   return getCSV(`data/${name}.csv`);
 }
 
-// Games with a BallerCam link, read from the "Game Link" column of the schedule sheet (shared by Live and Past Games).
-// Only real http(s) links are kept, so nothing else can ever reach an iframe or href.
-async function linkedGames() {
+// Every game row in the schedule sheet (section rows like "SEMI FINALS" and blank rows have no date, so they drop out).
+// "url" is the BallerCam link from the "Game Link" column, kept only if it is a real http(s) link so nothing else
+// can reach an href or iframe. Shared by the Live and Past Games pages.
+async function scheduleGames() {
   const rows = await loadTable("schedule");
   const head = (rows[0] || []).map(h => h.toLowerCase());
   const col = re => head.findIndex(h => re.test(h));
-  const iTime = col(/time/), iField = col(/field/), iMatch = col(/match/), iLink = col(/link/);
+  const iDay = col(/day/), iTime = col(/time/), iField = col(/field/), iMatch = col(/match/), iLink = col(/link/);
   const parse = s => { const p = (s || "").split("/"); return p.length === 3 ? new Date(+p[2], +p[0] - 1, +p[1]) : null; };
-  if (iLink < 0) return [];
-  return rows.slice(1).map(r => ({ date: parse(r[0]), time: r[iTime], field: r[iField], match: r[iMatch], url: r[iLink] }))
-    .filter(g => g.date && /^https?:\/\//.test(g.url || ""));
+  const val = (r, i) => (i < 0 ? "" : r[i] || "");
+  return rows.slice(1).map(r => {
+    const url = val(r, iLink);
+    return { date: parse(r[0]), rawDate: r[0], day: val(r, iDay), time: val(r, iTime), field: val(r, iField), match: val(r, iMatch), url: /^https?:\/\//.test(url) ? url : "" };
+  }).filter(g => g.date);
 }
+const linkedGames = async () => (await scheduleGames()).filter(g => g.url);
 const fmtDate = d => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
 function table(rows, emptyMsg) {
@@ -87,7 +91,10 @@ const pages = {
       <p class="glossary"><b>GP</b> games played · <b>W</b> wins · <b>D</b> draws · <b>L</b> losses · <b>F</b> goals for · <b>A</b> goals against · <b>GD</b> goal difference · <b>PTS</b> points · <b>FTD</b> forfeited</p>`;
   },
   async schedule(m) {
-    m.innerHTML = `<h1>Schedule</h1>${table(await loadTable("schedule"), "Schedule will be posted soon.")}`;
+    // The "Game Link" column feeds the Live page, so it is hidden here. Drop any column whose header mentions "link".
+    const rows = await loadTable("schedule");
+    const drop = new Set((rows[0] || []).map((h, i) => (/link/i.test(h) ? i : -1)).filter(i => i >= 0));
+    m.innerHTML = `<h1>Schedule</h1>${table(rows.map(r => r.filter((_, i) => !drop.has(i))), "Schedule will be posted soon.")}`;
   },
   async statistics(m) {
     const [g, c] = await Promise.all([loadTable("goals"), loadTable("cards")]);
@@ -101,24 +108,18 @@ const pages = {
       <li><b>Final verbal warning</b> – 1 to 3 game suspension for repeated threatening or verbal misconduct against coaches, players or committee members.</li></ul></div>`;
   },
   async live(m) {
-    // Live links come from the "Game Link" column of the schedule Google Sheet (same sheet as the Schedule page).
-    // Which day is shown: the most recent game day on or before today that has links; if none yet, the next upcoming
-    // one. Each slot in data/live.json picks the row whose Field matches. Leave Game Link blank for "no stream".
+    // A single table of every game from the schedule sheet, sorted by date (oldest first), then time, then field.
+    // The Live Stream column links to that row's BallerCam "Game Link"; rows without a link yet say "Link coming soon".
+    // Today's games are highlighted. Everything updates when the sheet does.
     const d = await getJSON("data/live.json");
-    const games = await linkedGames();
+    const mins = t => { const x = /(\d+):(\d+)\s*([AP]M)?/i.exec(t || ""); return x ? (+x[1] % 12 + (/p/i.test(x[3] || "") ? 12 : 0)) * 60 + +x[2] : 0; };
+    const games = (await scheduleGames()).sort((a, b) => a.date - b.date || mins(a.time) - mins(b.time) || String(a.field).localeCompare(String(b.field), undefined, { numeric: true }));
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const past = games.filter(g => g.date <= today), future = games.filter(g => g.date > today);
-    const day = past.length ? Math.max(...past.map(g => +g.date)) : future.length ? Math.min(...future.map(g => +g.date)) : null;
-    const todays = games.filter(g => +g.date === day);
-    const section = s => {
-      const g = todays.find(x => String(x.field) === String(s.field));
-      const sub = g ? [g.date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), g.time, `Field ${g.field}`, g.match].filter(Boolean).join(" · ") : `Field ${s.field}`;
-      return `<section class="livegame"><h2 class="sec">${esc(s.label)} <small>· ${esc(sub)}</small></h2>${
-        g ? `<div class="video"><iframe src="${esc(g.url)}" title="${esc(s.label)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-          <p class="empty">Video not showing? <a href="${esc(g.url)}" target="_blank" rel="noopener">Open ${esc(s.label)} on BallerCam →</a></p>`
-        : `<div class="card"><p class="empty">${esc(d.emptyMessage)}</p><a class="btn primary" href="schedule.html">View schedule</a></div>`}</section>`;
-    };
-    m.innerHTML = `<h1>${esc(d.title)}</h1><p>${esc(d.caption)}</p><div class="livegrid">${d.slots.map(section).join("")}</div><p><a href="past.html">Watch past games →</a></p>`;
+    const body = games.map(g => `<tr class="${+g.date === +today ? "today" : ""}"><td>${esc(g.rawDate)}</td><td>${esc(g.day)}</td><td>${esc(g.time)}</td><td>${esc(g.field)}</td><td>${esc(g.match)}</td><td>${
+      g.url ? `<a class="watch" href="${esc(g.url)}" target="_blank" rel="noopener">Watch ▶</a>` : `<span class="soon">Link coming soon</span>`}</td></tr>`).join("");
+    m.innerHTML = `<h1>${esc(d.title)}</h1><p>${esc(d.caption)}</p>${
+      games.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Field</th><th>Match</th><th>Live Stream</th></tr></thead><tbody>${body}</tbody></table></div>`
+      : `<p class="empty">${esc(d.emptyMessage)}</p>`}<p style="margin-top:1.5rem"><a href="past.html">Watch past games →</a></p>`;
   },
   async past(m) {
     // Every game with a Game Link whose date is before today, newest first, grouped by day.

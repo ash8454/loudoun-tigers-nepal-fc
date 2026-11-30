@@ -100,3 +100,7 @@ h1, h2.sec, .eyebrow, .btn, .tile .k { font-family: var(--display); }
 .replay .btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
 .replay .btn:hover { background: var(--dark); color: #fff; border-color: var(--dark); }
 .replay .video { margin-top: 1rem; }
+tr.today td { background: #fff1e8 !important; font-weight: 700; }
+a.watch { display: inline-block; background: var(--orange); color: #fff; text-decoration: none; font-weight: 800; padding: .3rem .9rem; border-radius: 999px; font-size: .85rem; }
+a.watch:hover { background: var(--dark); }
+.soon { color: var(--muted); font-style: italic; font-size: .85rem; }
